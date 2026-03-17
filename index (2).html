@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Spark</title>
+
+<style>
+body{margin:0;font-family:Arial;background:linear-gradient(135deg,#6a5acd,#4da6ff,#8a2be2);color:white;text-align:center;}
+header{padding:20px;}
+h1{font-size:50px;color:#ffd6ff;animation:glow 2s infinite alternate;}
+@keyframes glow{from{text-shadow:0 0 10px #fff;}to{text-shadow:0 0 25px #ffccff;}}
+nav button{margin:5px;padding:10px;border:none;border-radius:10px;cursor:pointer;}
+.section{display:none;padding:20px;}
+.active{display:block;}
+.card{background:rgba(0,0,0,0.3);padding:20px;margin:15px;border-radius:15px;}
+button:hover{transform:scale(1.1);} 
+footer{margin-top:20px;padding:10px;background:#00000050;}
+.progress{width:80%;height:20px;background:#ffffff30;border-radius:10px;margin:10px auto;}
+.progress-bar{height:100%;background:#00ffcc;width:0%;border-radius:10px;}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+<header>
+<h1>Study Spark ✨</h1>
+<p>Fun, Focused Learning.</p>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="startQuiz('math')">Math</button>
+<button onclick="startQuiz('science')">Science</button>
+<button onclick="startQuiz('biology')">Biology</button>
+<button onclick="startQuiz('physics')">Physics</button>
+<button onclick="show('facts')">Facts</button>
+<button onclick="show('timer')">Timer</button>
+</nav>
+</header>
+
+<div id="home" class="section active"><div class="card"><h2>📚 Welcome</h2><p>A place where studying seems fun!</p></div></div>
+
+<div id="quiz" class="section"><div class="card">
+<h2 id="quizTitle"></h2>
+<p id="question"></p>
+<div id="answers"></div>
+<h3 id="score">Score: 0</h3>
+<h3 id="lives">Lives: ❤️❤️❤️</h3>
+<h3 id="level">Level: Easy</h3>
+<div class="progress"><div id="bar" class="progress-bar"></div></div>
+</div></div>
+
+<div id="facts" class="section"><div class="card">
+<h2>Fun Facts</h2>
+<ul id="factList"></ul>
+<button onclick="moreFacts()">More Facts</button>
+</div></div>
+
+<div id="timer" class="section"><div class="card">
+<h2>Study Timer</h2>
+<select id="time">
+<option value="600">10 min</option>
+<option value="1200">20 min</option>
+<option value="1800">30 min</option>
+<option value="2400">40 min</option>
+<option value="3000">50 min</option>
+<option value="3600">60 min</option>
+</select><br><br>
+<button onclick="startTimer()">Start</button>
+<h3 id="display">00:00</h3>
+</div></div>
+
+<footer>CAS company</footer>
+
+<script>
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+let questions={
+math:[{q:"5+5?",a:[10,12,8],c:10},{q:"9x9?",a:[81,72,90],c:81},{q:"12x3?",a:[36,30,24],c:36}],
+science:[{q:"Red planet?",a:["Mars","Earth","Venus"],c:"Mars"},{q:"Gas we breathe?",a:["Oxygen","CO2","Nitrogen"],c:"Oxygen"}],
+biology:[{q:"Cell powerhouse?",a:["Mitochondria","Nucleus","Cell wall"],c:"Mitochondria"}],
+physics:[{q:"Force pulling down?",a:["Gravity","Friction","Energy"],c:"Gravity"}]
+};
+
+let currentQ=0,score=0,lives=3,currentSet=[],level="Easy";
+
+function startQuiz(subject){show('quiz');currentSet=[...questions[subject]].sort(()=>Math.random()-0.5);currentQ=0;score=0;lives=3;level="Easy";updateUI();loadQ();}
+
+function updateUI(){document.getElementById('score').innerText="Score: "+score;document.getElementById('lives').innerText="Lives: "+"❤️".repeat(lives);document.getElementById('level').innerText="Level: "+level;}
+
+function loadQ(){let q=currentSet[currentQ];document.getElementById('question').innerText=q.q;let ans=document.getElementById('answers');ans.innerHTML="";q.a.forEach(a=>{let b=document.createElement('button');b.innerText=a;b.onclick=()=>check(a);ans.appendChild(b);});document.getElementById('bar').style.width=(currentQ/currentSet.length*100)+"%";updateUI();}
+
+function check(ans){if(ans==currentSet[currentQ].c){score++;confetti();if(score>2)level="Medium";if(score>4)level="Hard";}else{lives--;if(lives<=0){alert("Game Over! Score: "+score);show('home');return;}}
+currentQ++;if(currentQ<currentSet.length){loadQ();}else{alert("Finished! Score: "+score);show('home');}}
+
+let facts=["Sun is huge","Sharks older than trees","Bananas radioactive","Space silent","DNA is blueprint","Water expands frozen","Light fastest","Brain uses 20% energy","Octopus 3 hearts","More stars than sand"];
+function moreFacts(){let list=document.getElementById('factList');list.innerHTML="";facts.sort(()=>0.5-Math.random()).slice(0,5).forEach(f=>{let li=document.createElement('li');li.innerText=f;list.appendChild(li);});}
+
+function startTimer(){let time=document.getElementById('time').value;let d=document.getElementById('display');let i=setInterval(()=>{let m=Math.floor(time/60),s=time%60;d.innerText=m+":"+(s<10?"0":"")+s;time--;if(time<0){clearInterval(i);alert("Time's up!");}},1000);} 
+
+moreFacts();
+</script>
+</body>
+</html>
